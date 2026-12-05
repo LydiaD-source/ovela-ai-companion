@@ -268,7 +268,7 @@ export const IsabellaAvatarStream = ({ onStreamingChange }: IsabellaAvatarStream
   };
 
   const initSpeechRecognition = () => {
-    const SpeechRecognitionAPI = window.SpeechRecognition || window.webkitSpeechRecognition;
+    const SpeechRecognitionAPI = (window as any).SpeechRecognition || (window as any).webkitSpeechRecognition;
     
     if (!SpeechRecognitionAPI) {
       console.error('Speech recognition not supported');

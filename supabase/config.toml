@@ -30,8 +30,6 @@ verify_jwt = false
 [functions.openai-realtime-token]
 verify_jwt = false
 
-[functions.did-streaming-ovela]
-verify_jwt = false
 
 [functions.sync-youtube-channel]
 verify_jwt = false

@@ -6,3 +6,4 @@
 - Keep Digital Card enquiry launch configuration and concierge policy in focused modules; card enquiries use the local tool-enabled chat path and await CRM results so external chat settings cannot bypass the intake rules or falsely report submission success.
 - Mount a single Isabella dock in the main site layout and launch existing chat via events or URL seeds; one orchestration owner preserves voice, attachments, assessment and enquiry behaviour across navigation.
 - Share page copy and route metadata with static prerendering, including English topic and category pages; sitemap entries must match canonical policy and omit build-time lastmod values so crawlers never inherit homepage canonicals for distinct pages.
+- Isabella voice runs through the text-to-speech and speech-to-text edge functions using the Lovable AI Gateway SDK; StreamingService is a voice-only shim kept for API compatibility so callers need no avatar-stream logic.

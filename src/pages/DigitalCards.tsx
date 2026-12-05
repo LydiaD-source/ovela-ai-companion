@@ -57,7 +57,7 @@ const DigitalCards = () => {
                 <Button asChild variant="outline" className="mt-auto h-auto whitespace-normal border-solution-gold/50 bg-transparent py-3 text-solution-gold hover:bg-solution-gold hover:text-solution"><Link to={digitalCardEnquiryPath(prefix, plan.id)}>{c[23]} <ArrowRight /></Link></Button>
               </article>)}
             </div>
-            <p className="mt-5 text-sm leading-relaxed text-solution-muted">Demo screenshots show the existing card. Contact details are fictional; the demo concierge uses prewritten replies. Smart Updates, analytics and push notices are Pro capabilities planned for delivery, not demonstrated live here. *Push notices require permission and supported devices. Isabella can note your enquiry; the team will confirm availability and work out the details.</p>
+            <p className="mt-5 text-sm leading-relaxed text-solution-muted">Demo screenshots show the existing card. Contact details are fictional; the demo concierge uses prewritten replies. *Push notices require permission and supported devices. Isabella can note your enquiry; the team will confirm availability and work out the details.</p>
           </section>
         </div>
         <DigitalCardBenefits />

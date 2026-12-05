@@ -1,12 +1,15 @@
 /**
- * useWebSpeechSTT - Push-to-Talk Speech-to-Text
- * 
- * User clicks mic to start, clicks again to stop & send.
- * No auto-send on silence. Full manual control.
- * Language auto-detection via empty lang (browser default).
+ * useWebSpeechSTT — push-to-talk speech-to-text.
+ *
+ * Records the microphone with MediaRecorder and transcribes on stop through the
+ * `speech-to-text` backend function (Lovable AI Gateway, openai/gpt-transcribe).
+ * Works in every modern browser (Chrome, Edge, Safari, Firefox). Starting the mic
+ * interrupts Isabella if she is speaking, for natural two-way conversation.
+ * If transcription fails, the error is surfaced and typing still works.
  */
-
 import { useState, useRef, useCallback, useEffect } from 'react';
+import { supabase } from '@/integrations/supabase/client';
+import { textToSpeechService } from '@/lib/textToSpeech';
 
 interface UseWebSpeechSTTProps {
   onAutoSend?: (text: string) => void;
@@ -14,212 +17,114 @@ interface UseWebSpeechSTTProps {
   silenceTimeout?: number;
 }
 
+type Phase = 'idle' | 'listening' | 'processing' | 'ai_speaking';
+
 interface UseWebSpeechSTTReturn {
   isListening: boolean;
   isSupported: boolean;
   interimTranscript: string;
   finalTranscript: string;
-  conversationPhase: 'idle' | 'listening' | 'processing' | 'ai_speaking';
+  conversationPhase: Phase;
   start: () => void;
-  stop: () => void;
+  stop: () => Promise<string>;
   setAISpeaking: (speaking: boolean) => void;
   error: string | null;
 }
 
-interface SpeechRecognitionEvent extends Event {
-  resultIndex: number;
-  results: SpeechRecognitionResultList;
-}
-
-interface SpeechRecognitionErrorEvent extends Event {
-  error: string;
-}
-
-interface SpeechRecognitionInstance extends EventTarget {
-  continuous: boolean;
-  interimResults: boolean;
-  lang: string;
-  start: () => void;
-  stop: () => void;
-  abort: () => void;
-  onstart: ((this: SpeechRecognitionInstance, ev: Event) => void) | null;
-  onend: ((this: SpeechRecognitionInstance, ev: Event) => void) | null;
-  onerror: ((this: SpeechRecognitionInstance, ev: SpeechRecognitionErrorEvent) => void) | null;
-  onresult: ((this: SpeechRecognitionInstance, ev: SpeechRecognitionEvent) => void) | null;
-}
-
-declare global {
-  interface Window {
-    SpeechRecognition: new () => SpeechRecognitionInstance;
-    webkitSpeechRecognition: new () => SpeechRecognitionInstance;
-  }
-}
-
-const SpeechRecognitionAPI = typeof window !== 'undefined' 
-  ? (window.SpeechRecognition || window.webkitSpeechRecognition) 
-  : null;
-
 const MIN_MESSAGE_LENGTH = 2;
+const MIME_CANDIDATES = ['audio/webm;codecs=opus', 'audio/webm', 'audio/mp4', 'audio/ogg;codecs=opus'];
 
-export const useWebSpeechSTT = ({
-  onAutoSend,
-  lang = '',
-}: UseWebSpeechSTTProps = {}): UseWebSpeechSTTReturn => {
+const blobToBase64 = (blob: Blob) => new Promise<string>((resolve, reject) => {
+  const r = new FileReader();
+  r.onloadend = () => resolve(String(r.result).split(',')[1] || '');
+  r.onerror = reject;
+  r.readAsDataURL(blob);
+});
+
+export const useWebSpeechSTT = ({ onAutoSend, lang = '' }: UseWebSpeechSTTProps = {}): UseWebSpeechSTTReturn => {
   const [isListening, setIsListening] = useState(false);
   const [interimTranscript, setInterimTranscript] = useState('');
   const [finalTranscript, setFinalTranscript] = useState('');
   const [error, setError] = useState<string | null>(null);
-  const [conversationPhase, setConversationPhase] = useState<'idle' | 'listening' | 'processing' | 'ai_speaking'>('idle');
-  
-  const recognitionRef = useRef<SpeechRecognitionInstance | null>(null);
-  const interimRef = useRef('');
-  const finalRef = useRef('');
+  const [conversationPhase, setConversationPhase] = useState<Phase>('idle');
+
+  const recorderRef = useRef<MediaRecorder | null>(null);
+  const streamRef = useRef<MediaStream | null>(null);
+  const chunksRef = useRef<Blob[]>([]);
   const onAutoSendRef = useRef(onAutoSend);
-  const isActiveRef = useRef(false);
-  const aiSpeakingRef = useRef(false);
-  
-  const isSupported = !!SpeechRecognitionAPI;
+  const langRef = useRef(lang);
+  useEffect(() => { onAutoSendRef.current = onAutoSend; }, [onAutoSend]);
+  useEffect(() => { langRef.current = lang; }, [lang]);
 
-  useEffect(() => {
-    onAutoSendRef.current = onAutoSend;
-  }, [onAutoSend]);
+  const isSupported = typeof window !== 'undefined' && !!navigator.mediaDevices?.getUserMedia && typeof MediaRecorder !== 'undefined';
 
-  const resetTranscripts = useCallback(() => {
-    interimRef.current = '';
-    finalRef.current = '';
-    setInterimTranscript('');
-    setFinalTranscript('');
+  const releaseStream = () => {
+    streamRef.current?.getTracks().forEach(t => t.stop());
+    streamRef.current = null;
+  };
+  useEffect(() => () => { try { recorderRef.current?.stop(); } catch {} releaseStream(); }, []);
+
+  const start = useCallback(async () => {
+    if (!isSupported) { setError('not-supported'); return; }
+    if (recorderRef.current?.state === 'recording') return;
+    textToSpeechService.stopAudio(); // let the visitor interrupt Isabella
+    setError(null); setFinalTranscript(''); setInterimTranscript('');
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true } });
+      streamRef.current = stream;
+      const mimeType = MIME_CANDIDATES.find(t => MediaRecorder.isTypeSupported?.(t));
+      const rec = mimeType ? new MediaRecorder(stream, { mimeType }) : new MediaRecorder(stream);
+      chunksRef.current = [];
+      rec.ondataavailable = e => { if (e.data.size > 0) chunksRef.current.push(e.data); };
+      rec.start(250);
+      recorderRef.current = rec;
+      setIsListening(true);
+      setConversationPhase('listening');
+    } catch (e) {
+      console.warn('[STT] microphone unavailable', e);
+      setError('not-allowed');
+      releaseStream();
+    }
+  }, [isSupported]);
+
+  const stop = useCallback(async (): Promise<string> => {
+    const rec = recorderRef.current;
+    recorderRef.current = null;
+    setIsListening(false);
+    if (!rec || rec.state === 'inactive') { releaseStream(); setConversationPhase('idle'); return ''; }
+    await new Promise<void>(resolve => { rec.onstop = () => resolve(); try { rec.stop(); } catch { resolve(); } });
+    releaseStream();
+    const blob = new Blob(chunksRef.current, { type: rec.mimeType || 'audio/webm' });
+    chunksRef.current = [];
+    if (blob.size < 1200) { setConversationPhase('idle'); return ''; }
+    setConversationPhase('processing');
+    setInterimTranscript('Transcribing…');
+    try {
+      const audio = await blobToBase64(blob);
+      const { data, error: fnError } = await supabase.functions.invoke('speech-to-text', {
+        body: { audio, mimeType: blob.type, language: langRef.current || undefined },
+      });
+      if (fnError || !data?.success) throw new Error(fnError?.message || data?.error || 'transcription failed');
+      const text = String(data.text || '').trim();
+      setInterimTranscript('');
+      setConversationPhase('idle');
+      if (text.length < MIN_MESSAGE_LENGTH) return '';
+      setFinalTranscript(text);
+      onAutoSendRef.current?.(text);
+      return text;
+    } catch (e) {
+      console.warn('[STT] transcription failed', e);
+      setInterimTranscript('');
+      setError('transcription-failed');
+      setConversationPhase('idle');
+      return '';
+    }
   }, []);
 
-  // Initialize recognition instance
-  useEffect(() => {
-    if (!SpeechRecognitionAPI) return;
-
-    const recognition = new SpeechRecognitionAPI();
-    recognition.continuous = true;
-    recognition.interimResults = true;
-    // Empty lang = browser auto-detects language
-    if (lang) recognition.lang = lang;
-
-    recognition.onstart = () => {
-      setIsListening(true);
-      setError(null);
-      setConversationPhase('listening');
-    };
-
-    recognition.onend = () => {
-      setIsListening(false);
-      // Do NOT auto-restart. User controls via button.
-      if (!isActiveRef.current) {
-        setConversationPhase('idle');
-      }
-    };
-
-    recognition.onerror = (event: SpeechRecognitionErrorEvent) => {
-      if (event.error === 'aborted' || event.error === 'no-speech') return;
-      setError(event.error);
-    };
-
-    recognition.onresult = (event: SpeechRecognitionEvent) => {
-      if (aiSpeakingRef.current) return;
-
-      let interim = '';
-      let final = '';
-
-      for (let i = event.resultIndex; i < event.results.length; i++) {
-        const transcript = event.results[i][0].transcript;
-        if (event.results[i].isFinal) {
-          final += transcript;
-        } else {
-          interim += transcript;
-        }
-      }
-
-      if (interim) {
-        interimRef.current = interim;
-        setInterimTranscript(interim);
-      }
-
-      if (final) {
-        const newFinal = finalRef.current ? `${finalRef.current} ${final}` : final;
-        finalRef.current = newFinal;
-        setFinalTranscript(newFinal);
-        interimRef.current = '';
-        setInterimTranscript('');
-      }
-    };
-
-    recognitionRef.current = recognition;
-
-    return () => {
-      try { recognition.abort(); } catch {}
-    };
-  }, [lang]);
-
-  // Start listening (user presses mic)
-  const start = useCallback(() => {
-    if (!isSupported || !recognitionRef.current) {
-      setError('not-supported');
-      return;
-    }
-    isActiveRef.current = true;
-    aiSpeakingRef.current = false;
-    resetTranscripts();
-    setError(null);
-    try {
-      recognitionRef.current.start();
-    } catch {
-      // may already be running
-    }
-  }, [isSupported, resetTranscripts]);
-
-  // Stop listening and send accumulated text
-  const stop = useCallback(() => {
-    isActiveRef.current = false;
-    
-    if (recognitionRef.current) {
-      try { recognitionRef.current.stop(); } catch {}
-    }
-
-    // Send accumulated text
-    const text = (finalRef.current + ' ' + interimRef.current).trim();
-    if (text && text.length >= MIN_MESSAGE_LENGTH) {
-      setConversationPhase('processing');
-      onAutoSendRef.current?.(text);
-    } else {
-      setConversationPhase('idle');
-    }
-    
-    resetTranscripts();
-    setIsListening(false);
-  }, [resetTranscripts]);
-
   const setAISpeaking = useCallback((speaking: boolean) => {
-    aiSpeakingRef.current = speaking;
-    if (speaking) {
-      // Pause recognition while AI speaks
-      if (recognitionRef.current && isActiveRef.current) {
-        try { recognitionRef.current.stop(); } catch {}
-      }
-      setConversationPhase('ai_speaking');
-      resetTranscripts();
-    } else {
-      // AI done speaking - go back to idle. User clicks mic to talk again.
-      if (!isActiveRef.current) {
-        setConversationPhase('idle');
-      }
-    }
-  }, [resetTranscripts]);
+    if (recorderRef.current) return; // visitor is talking; keep their phase
+    setConversationPhase(speaking ? 'ai_speaking' : 'idle');
+  }, []);
 
-  return {
-    isListening,
-    isSupported,
-    interimTranscript,
-    finalTranscript,
-    conversationPhase,
-    start,
-    stop,
-    setAISpeaking,
-    error
-  };
+  return { isListening, isSupported, interimTranscript, finalTranscript, conversationPhase, start, stop, setAISpeaking, error };
 };

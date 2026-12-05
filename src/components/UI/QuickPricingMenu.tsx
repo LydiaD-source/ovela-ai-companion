@@ -68,7 +68,7 @@ export default function QuickPricingMenu() {
       title: "Add-Ons",
       description: [
         "LoRA Custom Training – €2,000",
-        "Custom Voice (ElevenLabs) – €500 per style", 
+        "Custom Voice – €500 per style", 
         "Multi-Language Support – €1,200 per language",
         "Analytics Dashboard – €750 setup + €300/month"
       ]

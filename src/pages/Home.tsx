@@ -32,7 +32,6 @@ const Home = () => {
           <p className="my-6 max-w-md text-sm leading-relaxed text-solution-muted">{plan.id === 'pro' ? c.pro : c.basic}</p>
           <Button asChild variant="link" className="h-auto whitespace-normal px-0 text-solution-gold"><Link to={digitalCardEnquiryPath(prefix, plan.id)} onClick={() => trackEvent('card_plan_enquiry_click', { plan: plan.id, location: 'home' })}>{c.get}<ArrowRight /></Link></Button>
         </article>)}</div>
-        <p className="mt-5 max-w-3xl text-xs leading-relaxed text-solution-muted">{i18n.language.startsWith('en') ? 'Pro Smart Updates, push notifications and analytics are planned for delivery, not demonstrated in this preview. Our team confirms availability and delivery details.' : pricing[9]}</p>
         <Button asChild variant="link" className="mt-4 h-auto px-0 text-solution-gold"><Link to={`${prefix}/digital-cards#plans`}>{pricing[29]}<ArrowRight /></Link></Button>
       </div>
     </section>

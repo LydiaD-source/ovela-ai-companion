@@ -1,167 +1,129 @@
 import { supabase } from '@/integrations/supabase/client';
 
+/**
+ * Isabella's voice: text is sent to the `text-to-speech` backend function
+ * (Lovable AI Gateway, Gemini 2.5 Pro TTS, "Sulafat" voice). Long replies are
+ * split into short phrases; the next phrase is generated while the current one
+ * plays, so she starts talking sooner and sounds continuous. Any failure is
+ * silent — the text reply always remains visible in the chat.
+ */
+
+type SpeakingListener = (isSpeaking: boolean) => void;
+
+/** Split text into natural phrases of roughly maxLen characters. Exported for tests. */
+export function splitForSpeech(text: string, maxLen = 220): string[] {
+  const sentences = text.replace(/\s+/g, ' ').trim().match(/[^.!?…]+[.!?…]+["')\]]*\s*|[^.!?…]+$/g) || [];
+  const chunks: string[] = [];
+  let current = '';
+  for (const raw of sentences) {
+    const s = raw.trim();
+    if (!s) continue;
+    // First chunk stays short so audio starts quickly.
+    const limit = chunks.length === 0 ? Math.min(maxLen, 140) : maxLen;
+    if (current && (current + ' ' + s).length > limit) { chunks.push(current); current = s; }
+    else current = current ? `${current} ${s}` : s;
+  }
+  if (current) chunks.push(current);
+  return chunks;
+}
+
+/** Build a playable data URL from the backend response, honouring its content type. Exported for tests. */
+export function audioUrlFromResponse(data: any): string | null {
+  if (!data) return null;
+  if (typeof data.audioUrl === 'string' && data.audioUrl.startsWith('data:')) return data.audioUrl;
+  if (typeof data.url === 'string') return data.url;
+  const b64 = data.audioContent || data.base64;
+  if (!b64) return null;
+  const type = (typeof data.contentType === 'string' && data.contentType) || 'audio/wav';
+  return `data:${type};base64,${b64}`;
+}
+
 export class TextToSpeechService {
-  private audioContext: AudioContext | null = null;
+  private audio: HTMLAudioElement | null = null;
   private isPlaying = false;
-  private htmlAudio: HTMLAudioElement | null = null;
-  private onSpeakingChangeCallback: ((isSpeaking: boolean) => void) | null = null;
+  private generation = 0; // bumps on every new speak/stop to cancel older queues
+  private singleCallback: SpeakingListener | null = null;
+  private listeners = new Set<SpeakingListener>();
 
-  constructor() {
-    // Initialize audio context when first needed
-    if (typeof window !== 'undefined') {
-      const unlock = () => {
-        this.initAudioContext().catch(() => {});
-        window.removeEventListener('click', unlock);
-        window.removeEventListener('touchstart', unlock);
-      };
-      window.addEventListener('click', unlock);
-      window.addEventListener('touchstart', unlock);
-    }
+  setOnSpeakingChange(callback: SpeakingListener) { this.singleCallback = callback; }
+
+  addSpeakingListener(cb: SpeakingListener): () => void {
+    this.listeners.add(cb);
+    return () => { this.listeners.delete(cb); };
   }
 
-  setOnSpeakingChange(callback: (isSpeaking: boolean) => void) {
-    this.onSpeakingChangeCallback = callback;
+  private setSpeaking(v: boolean) {
+    if (this.isPlaying === v) return;
+    this.isPlaying = v;
+    this.singleCallback?.(v);
+    this.listeners.forEach(l => l(v));
   }
 
-  private async initAudioContext(): Promise<AudioContext> {
-    if (!this.audioContext) {
-      this.audioContext = new (window.AudioContext || (window as any).webkitAudioContext)();
-    }
-    
-    if (this.audioContext.state === 'suspended') {
-      await this.audioContext.resume();
-    }
-    
-    return this.audioContext;
-  }
-
-  async generateSpeech(text: string, voice?: string): Promise<string | null> {
+  async generateSpeech(text: string): Promise<string | null> {
     try {
-      console.log('Generating speech for text:', text.substring(0, 50) + '...');
-      const { data, error } = await supabase.functions.invoke('text-to-speech', {
-        body: {
-          text: text.trim(),
-          voice: voice || 'EXAVITQu4vr4xnSDxMaL'
-        }
-      });
-
-      if (error) {
-        console.error('Text-to-speech error:', error);
-        return null;
-      }
-
-      if (!data) {
-        console.error('Text-to-speech empty response');
-        return null;
-      }
-
-      // Support multiple response shapes
-      const audioUrl: string | undefined = data.audioUrl
-        || data.url
-        || (data.audioContent ? `data:audio/mpeg;base64,${data.audioContent}` : undefined)
-        || (data.base64 ? `data:audio/mpeg;base64,${data.base64}` : undefined);
-
-      if (audioUrl) {
-        console.log('Successfully generated speech (resolved url)');
-        return audioUrl;
-      }
-
-      console.error('Invalid response from text-to-speech service:', data);
-      return null;
-    } catch (error) {
-      console.error('Error generating speech:', error);
+      const { data, error } = await supabase.functions.invoke('text-to-speech', { body: { text: text.trim() } });
+      if (error || !data?.success) { console.warn('[TTS] unavailable', error || data?.error); return null; }
+      return audioUrlFromResponse(data);
+    } catch (e) {
+      console.warn('[TTS] request failed', e);
       return null;
     }
+  }
+
+  private playOnce(url: string, gen: number): Promise<void> {
+    return new Promise((resolve) => {
+      if (gen !== this.generation) return resolve();
+      if (!this.audio) this.audio = new Audio();
+      const a = this.audio;
+      const done = () => { a.onended = null; a.onerror = null; resolve(); };
+      a.onended = done;
+      a.onerror = done;
+      a.src = url;
+      a.play().catch((e) => { console.warn('[TTS] playback blocked', e); done(); });
+    });
   }
 
   async playAudio(audioUrl: string): Promise<void> {
-    if (this.isPlaying) {
-      console.log('Audio already playing, skipping...');
-      return;
-    }
-
-    // Prefer HTMLAudioElement for broader autoplay compatibility
-    try {
-      this.isPlaying = true;
-      this.onSpeakingChangeCallback?.(true);
-      if (!this.htmlAudio) {
-        this.htmlAudio = new Audio();
-      } else {
-        try { this.htmlAudio.pause(); } catch {}
-      }
-      this.htmlAudio.src = audioUrl;
-      this.htmlAudio.onended = () => { 
-        this.isPlaying = false; 
-        this.onSpeakingChangeCallback?.(false);
-      };
-      this.htmlAudio.onerror = () => { 
-        this.isPlaying = false; 
-        this.onSpeakingChangeCallback?.(false);
-      };
-      await this.htmlAudio.play();
-      console.log('Playing audio (HTMLAudio)...');
-      return;
-    } catch (htmlErr) {
-      console.warn('HTMLAudio playback failed, falling back to WebAudio', htmlErr);
-    }
-
-    // Fallback to WebAudio API
-    try {
-      const audioContext = await this.initAudioContext();
-
-      let audioData: ArrayBuffer;
-      if (audioUrl.startsWith('data:audio')) {
-        const base64Data = audioUrl.split(',')[1];
-        const binaryString = atob(base64Data);
-        const bytes = new Uint8Array(binaryString.length);
-        for (let i = 0; i < binaryString.length; i++) bytes[i] = binaryString.charCodeAt(i);
-        audioData = bytes.buffer;
-      } else {
-        const response = await fetch(audioUrl);
-        audioData = await response.arrayBuffer();
-      }
-
-      const audioBuffer = await audioContext.decodeAudioData(audioData);
-      const source = audioContext.createBufferSource();
-      source.buffer = audioBuffer;
-      source.connect(audioContext.destination);
-      source.onended = () => { 
-        this.isPlaying = false; 
-        this.onSpeakingChangeCallback?.(false);
-      };
-      source.start(0);
-      console.log('Playing audio (WebAudio)...');
-    } catch (error) {
-      console.error('Error playing audio (fallback failed):', error);
-      this.isPlaying = false;
-      this.onSpeakingChangeCallback?.(false);
-    }
+    const gen = ++this.generation;
+    this.setSpeaking(true);
+    await this.playOnce(audioUrl, gen);
+    if (gen === this.generation) this.setSpeaking(false);
   }
 
-  async speakText(text: string, voice?: string): Promise<void> {
-    const audioUrl = await this.generateSpeech(text, voice);
-    if (audioUrl) {
-      await this.playAudio(audioUrl);
+  /** Speak text; resolves when finished (or interrupted). A new call interrupts the previous one. */
+  async speakText(text: string, _voice?: string): Promise<void> {
+    const chunks = splitForSpeech(text);
+    if (!chunks.length) return;
+    this.stopPlaybackOnly();
+    const gen = ++this.generation;
+    const pending = chunks.map(() => null as Promise<string | null> | null);
+    const fetchAt = (i: number) => (pending[i] ??= this.generateSpeech(chunks[i]));
+    fetchAt(0);
+    if (chunks.length > 1) fetchAt(1);
+    let spoke = false;
+    for (let i = 0; i < chunks.length; i++) {
+      const url = await fetchAt(i);
+      if (gen !== this.generation) return;
+      if (i + 2 < chunks.length) fetchAt(i + 2);
+      if (!url) continue;
+      if (!spoke) { spoke = true; this.setSpeaking(true); }
+      await this.playOnce(url, gen);
+      if (gen !== this.generation) return;
     }
+    this.setSpeaking(false);
+  }
+
+  private stopPlaybackOnly() {
+    if (this.audio) { try { this.audio.pause(); } catch {} }
   }
 
   stopAudio(): void {
-    if (this.htmlAudio) {
-      try { this.htmlAudio.pause(); } catch {}
-      this.htmlAudio.currentTime = 0;
-    }
-    if (this.audioContext) {
-      // Suspend the entire context as a fallback
-      this.audioContext.suspend();
-    }
-    this.isPlaying = false;
-    this.onSpeakingChangeCallback?.(false);
+    this.generation++;
+    this.stopPlaybackOnly();
+    this.setSpeaking(false);
   }
 
-  get isCurrentlyPlaying(): boolean {
-    return this.isPlaying;
-  }
+  get isCurrentlyPlaying(): boolean { return this.isPlaying; }
 }
 
-// Export singleton instance
 export const textToSpeechService = new TextToSpeechService();

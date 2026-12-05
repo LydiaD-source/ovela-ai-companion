@@ -193,21 +193,10 @@ export default function IsabellaDock() {
     }
   }, [location.pathname, location.search, navigate]);
 
-  // Stable callback for AI responses - triggers D-ID animation
+  // Stable callback for AI responses — Isabella speaks (voice only; text stays visible if audio fails)
   const handleAIResponse = useCallback((text: string) => {
     if (!text) return;
-    
-    console.log('[Home] 🎯 AI Response received, triggering speak');
-    StreamingService.speak({
-      avatarUrl: ISABELLA_AVATAR_URL,
-      text,
-    }).catch(err => {
-      console.error('[Home] ❌ D-ID speak failed, falling back to TTS:', err);
-      // Fallback to ElevenLabs TTS when D-ID is unavailable
-      textToSpeechService.speakText(text).catch(ttsErr => {
-        console.error('[Home] ❌ TTS fallback also failed:', ttsErr);
-      });
-    });
+    textToSpeechService.speakText(text).catch(err => console.warn('[Home] voice unavailable, text only:', err));
   }, []);
 
   // Activate chat and initialize D-ID connection
@@ -243,7 +232,7 @@ export default function IsabellaDock() {
     StreamingService.init(ISABELLA_AVATAR_URL)
       .then(() => setIsLoading(false))
       .catch(e => {
-        console.error('[Home] ❌ D-ID init failed:', e);
+        console.warn('[Home] voice init failed:', e);
         setIsLoading(false);
       });
   }, []);

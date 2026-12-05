@@ -225,6 +225,15 @@ const FullWellnessGeniUI: React.FC<FullWellnessGeniUIProps> = ({
     lang: selectedLanguage,
   });
 
+  // Tell the visitor when the microphone can't be used — typing always still works
+  useEffect(() => {
+    if (!speechError) return;
+    toast({
+      title: speechError === 'not-allowed' ? 'Microphone unavailable' : "Couldn't catch that",
+      description: speechError === 'not-allowed' ? 'Please allow microphone access, or type your message.' : 'Please try speaking again, or type your message.',
+    });
+  }, [speechError]);
+
   // Sync AI speaking state
   useEffect(() => {
     setAISpeaking(isAISpeaking);
@@ -566,7 +575,7 @@ const FullWellnessGeniUI: React.FC<FullWellnessGeniUIProps> = ({
           {/* Speak / Send toggle pill button */}
           {isListening ? (
             <button
-              onClick={() => { stopListening(); setTimeout(() => handleVoiceSend(), 200); }}
+              onClick={async () => { const spokenText = await stopListening(); if (spokenText) sendMessage(spokenText); }}
               disabled={isLoading}
               className="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-champagne-gold text-charcoal font-medium text-xs transition-all hover:bg-champagne-gold/90 shadow-lg"
               title="Send voice message"

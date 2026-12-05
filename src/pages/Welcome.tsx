@@ -128,7 +128,7 @@ const CARD_META = [
 
 const TRUSTED_TECH = [
   "OpenAI",
-  "ElevenLabs",
+  "Google Gemini",
   "Cloudinary",
   "Cortex Intelligence",
   "Modern AI Automation",

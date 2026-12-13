@@ -142,9 +142,9 @@ export const ContactMessageForm = () => {
             style={fieldStyle}
           >
             <option value="general" style={{ color: '#0A0A23' }}>General question</option>
-            <option value="brand" style={{ color: '#0A0A23' }}>AI digital employee for my business</option>
+            <option value="brand" style={{ color: '#0A0A23' }}>Ovela Digital Card for me or my team</option>
             <option value="collaboration" style={{ color: '#0A0A23' }}>Partnership or collaboration</option>
-            <option value="modeling" style={{ color: '#0A0A23' }}>Interactive modeling &amp; marketing</option>
+            <option value="modeling" style={{ color: '#0A0A23' }}>Something else</option>
           </select>
         </div>
 
@@ -160,7 +160,7 @@ export const ContactMessageForm = () => {
             onChange={(e) => setValues({ ...values, message: e.target.value })}
             className="w-full rounded-lg px-4 py-3 outline-none resize-y focus:ring-2 focus:ring-[#D4AF37]/50"
             style={fieldStyle}
-            placeholder="Tell us about your business and what you'd like to build."
+            placeholder="Tell us what you need from your Ovela Digital Card."
           />
           {errors.message && <p className="text-sm mt-1 text-destructive">{errors.message}</p>}
         </div>

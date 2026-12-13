@@ -1,25 +1,8 @@
-# Homepage solutions update
-- [x] Inspect Google's redirect warning and live sitemap: the apex homepage intentionally redirects; all 345 sitemap URLs return success without redirects; main commercial pages are indexed.
-- [x] Correct missing English topic/category prerender jobs and verify all 20 SEO/card regression tests pass.
-- [ ] Deploy English topic/category canonical corrections on the www host and verify live HTML; blocked on that host's publication workflow.
-- [ ] Diagnose every URL in Google's failed redirect validation; blocked on the affected-URL export or screenshot from Search Console.
-- [x] Verify Solutions links: preview and canonical website work; the older published lovable.app site returns the app's 404 and awaits publication of current changes.
-- [x] Remove the logo's white background, enlarge it and make Contact a plain dark-background link.
-- [x] Restore visitor access to Videos without crowding the main menu.
-- [x] Stage 1: Preserve Isabella’s abilities in one compact floating chat and simplify navigation.
-- [x] Stage 2: Refocus Home on Digital Cards and move employee galleries/tools to Solutions.
-- [x] Stage 3: Improve card discovery and inspect Google Search Console indexing issues.
-- [x] Verify the card enquiry journey, moved tools, responsive layouts and SEO corrections.
-- [x] Verify published card HTML and Google's fresh sitemap: Digital Cards is indexed, and Google downloaded the 345-URL sitemap on 9 November with no errors; no unchanged sitemap resubmission needed.
-- [x] Prepare the card-first reorganisation plan using the briefs and confirmed comparison-first action, unchanged prices and compact Solutions introduction.
-- [x] Connect both Digital Card pricing enquiries to a brief Isabella concierge intake.
-- [x] Add paper-to-digital benefits and clarify Basic updates and Pro marketing/analytics.
-- [x] Verify enquiry handoff and explain current team communication channels.
-- [x] Restore Digital Card image delivery independently of the embedded preview and verify both pages and enlarged screenshots.
-- [x] Add a dedicated Digital Card page with supplied screenshots and current pricing.
-- [x] Replace homepage card illustration with a screenshot and link navigation to the new page.
-- [x] Verify screenshot rendering, pricing and page navigation.
-- [x] Add concise Digital Employees, Digital Cards and IIPE section without changing the hero.
-- [x] Include supplied card pricing and features with working enquiry links.
-- [x] Raise and compact the navigation, adding solution links and separate IIPE presence.
-- [x] Verify prices, limits, page layout and navigation behavior.
+# Card-only refocus
+- [x] Rewrite About with the supplied text in all six languages; iipe.exchange link opens in a new tab.
+- [x] Redirect legacy pages (solutions, projects, videos, ecosystem, topics, industries, pricing, partner, interactive, wellnessgeni) to the homepage.
+- [x] Hero secondary button "View Live Demo" jumps to the demo screenshots on the Digital Cards page.
+- [x] Remove "digital employee" wording from titles, descriptions, menu, footer, contact page, sitemap and llms.txt.
+- [x] Isabella floating chat kept for card enquiries only (user confirmed); plain opens use the card concierge.
+- [x] Verify pages, redirects, languages, tests and build.
+- [ ] Publish so the live site and Google pick up the changes; waits on the owner.

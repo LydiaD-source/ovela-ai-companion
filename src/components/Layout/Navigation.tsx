@@ -15,8 +15,6 @@ const Navigation = () => {
   const c = getCardFirstCopy(i18n.language);
   const navItems = [
     { name: 'Ovela Digital Cards', path: `${prefix}/digital-cards` },
-    { name: c.solutions, path: `${prefix}/solutions` },
-    { name: t('nav.videos', { defaultValue: 'Videos' }), path: `${prefix}/videos` },
     { name: t('nav.about'), path: `${prefix}/about` },
     { name: t('nav.contact'), path: `${prefix}/contact` },
   ];

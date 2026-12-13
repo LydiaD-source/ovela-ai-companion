@@ -31,7 +31,7 @@ const DigitalCards = () => {
   return (
     <div className="min-h-screen bg-solution px-6 pb-16 pt-28 text-solution-foreground">
       <div className="mx-auto max-w-6xl">
-        <Button asChild variant="link" className="mb-8 px-0 text-solution-muted"><Link to={`${prefix}/#solutions`}><ArrowLeft /> Ovela / {c[0]}</Link></Button>
+        <Button asChild variant="link" className="mb-8 px-0 text-solution-muted"><Link to={`${prefix}/`}><ArrowLeft /> Ovela Interactive</Link></Button>
         <header className="max-w-3xl">
           <p className="mb-3 text-xs uppercase text-solution-gold">Ovela Interactive</p>
           <h1 className="font-playfair text-4xl leading-tight md:text-5xl">Ovela Digital Card</h1>
@@ -40,7 +40,7 @@ const DigitalCards = () => {
           <p className="mt-4 text-solution-gold">{c[8]}</p>
         </header>
         <div className="my-10 grid gap-8 lg:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)]">
-          <figure className="min-w-0">
+          <figure id="demo" className="min-w-0 scroll-mt-24">
             <Button variant="ghost" className="h-auto w-full overflow-hidden rounded-lg border border-solution-border bg-solution-surface p-0 hover:bg-solution-surface" onClick={() => setSelected({ url: hostedAssetUrl(complete), title: 'Complete demo card' })} aria-label="View complete demo card">
               <img src={hostedAssetUrl(overview)} alt="Fictional Dario Engler Digital Card profile and contact actions" className="max-h-[640px] w-full object-contain object-top" />
             </Button>

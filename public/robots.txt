@@ -8,4 +8,3 @@ Disallow: /tools
 Disallow: /services
 
 Sitemap: https://www.ovelainteractive.com/sitemap.xml
-Sitemap: https://www.ovelainteractive.com/video-sitemap.xml

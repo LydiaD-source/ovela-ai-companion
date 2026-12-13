@@ -3,6 +3,6 @@ export const digitalCardLeadPayload = (
   topic: string,
 ) => ({
   ...contact,
-  message: `[Ovela Digital Card ${topic === 'digital_card_pro' ? 'Pro' : 'Basic'} enquiry]\n${contact.message}`,
+  message: `[Ovela Digital Card ${topic === 'digital_card_pro' ? 'Pro ' : topic === 'digital_card_basic' ? 'Basic ' : ''}enquiry]\n${contact.message}`,
   source: 'isabella-digital-card',
 });

@@ -1,15 +1,220 @@
 {
   "rewrites": [
     {
-      "source": "/((?!api|favicon\\.ico|favicon\\.png|robots\\.txt|sitemap\\.xml|video-sitemap\\.xml|images|BingSiteAuth\\.xml|_redirects).*)",
+      "source": "/((?!api|favicon\\.ico|favicon\\.png|robots\\.txt|sitemap\\.xml|images|BingSiteAuth\\.xml|_redirects).*)",
       "destination": "/index.html"
     }
   ],
   "redirects": [
     {
       "source": "/:path*",
-      "has": [{ "type": "host", "value": "ovelainteractive.com" }],
+      "has": [
+        {
+          "type": "host",
+          "value": "ovelainteractive.com"
+        }
+      ],
       "destination": "https://www.ovelainteractive.com/:path*",
+      "statusCode": 301
+    },
+    {
+      "source": "/solutions",
+      "destination": "/",
+      "statusCode": 301
+    },
+    {
+      "source": "/solutions/:path*",
+      "destination": "/",
+      "statusCode": 301
+    },
+    {
+      "source": "/:lang(es|fr|de|pt|ca)/solutions",
+      "destination": "/:lang",
+      "statusCode": 301
+    },
+    {
+      "source": "/:lang(es|fr|de|pt|ca)/solutions/:path*",
+      "destination": "/:lang",
+      "statusCode": 301
+    },
+    {
+      "source": "/projects",
+      "destination": "/",
+      "statusCode": 301
+    },
+    {
+      "source": "/projects/:path*",
+      "destination": "/",
+      "statusCode": 301
+    },
+    {
+      "source": "/:lang(es|fr|de|pt|ca)/projects",
+      "destination": "/:lang",
+      "statusCode": 301
+    },
+    {
+      "source": "/:lang(es|fr|de|pt|ca)/projects/:path*",
+      "destination": "/:lang",
+      "statusCode": 301
+    },
+    {
+      "source": "/videos",
+      "destination": "/",
+      "statusCode": 301
+    },
+    {
+      "source": "/videos/:path*",
+      "destination": "/",
+      "statusCode": 301
+    },
+    {
+      "source": "/:lang(es|fr|de|pt|ca)/videos",
+      "destination": "/:lang",
+      "statusCode": 301
+    },
+    {
+      "source": "/:lang(es|fr|de|pt|ca)/videos/:path*",
+      "destination": "/:lang",
+      "statusCode": 301
+    },
+    {
+      "source": "/ecosystem",
+      "destination": "/",
+      "statusCode": 301
+    },
+    {
+      "source": "/ecosystem/:path*",
+      "destination": "/",
+      "statusCode": 301
+    },
+    {
+      "source": "/:lang(es|fr|de|pt|ca)/ecosystem",
+      "destination": "/:lang",
+      "statusCode": 301
+    },
+    {
+      "source": "/:lang(es|fr|de|pt|ca)/ecosystem/:path*",
+      "destination": "/:lang",
+      "statusCode": 301
+    },
+    {
+      "source": "/topics",
+      "destination": "/",
+      "statusCode": 301
+    },
+    {
+      "source": "/topics/:path*",
+      "destination": "/",
+      "statusCode": 301
+    },
+    {
+      "source": "/:lang(es|fr|de|pt|ca)/topics",
+      "destination": "/:lang",
+      "statusCode": 301
+    },
+    {
+      "source": "/:lang(es|fr|de|pt|ca)/topics/:path*",
+      "destination": "/:lang",
+      "statusCode": 301
+    },
+    {
+      "source": "/industries",
+      "destination": "/",
+      "statusCode": 301
+    },
+    {
+      "source": "/industries/:path*",
+      "destination": "/",
+      "statusCode": 301
+    },
+    {
+      "source": "/:lang(es|fr|de|pt|ca)/industries",
+      "destination": "/:lang",
+      "statusCode": 301
+    },
+    {
+      "source": "/:lang(es|fr|de|pt|ca)/industries/:path*",
+      "destination": "/:lang",
+      "statusCode": 301
+    },
+    {
+      "source": "/pricing",
+      "destination": "/",
+      "statusCode": 301
+    },
+    {
+      "source": "/pricing/:path*",
+      "destination": "/",
+      "statusCode": 301
+    },
+    {
+      "source": "/:lang(es|fr|de|pt|ca)/pricing",
+      "destination": "/:lang",
+      "statusCode": 301
+    },
+    {
+      "source": "/:lang(es|fr|de|pt|ca)/pricing/:path*",
+      "destination": "/:lang",
+      "statusCode": 301
+    },
+    {
+      "source": "/partner",
+      "destination": "/",
+      "statusCode": 301
+    },
+    {
+      "source": "/partner/:path*",
+      "destination": "/",
+      "statusCode": 301
+    },
+    {
+      "source": "/:lang(es|fr|de|pt|ca)/partner",
+      "destination": "/:lang",
+      "statusCode": 301
+    },
+    {
+      "source": "/:lang(es|fr|de|pt|ca)/partner/:path*",
+      "destination": "/:lang",
+      "statusCode": 301
+    },
+    {
+      "source": "/interactive",
+      "destination": "/",
+      "statusCode": 301
+    },
+    {
+      "source": "/interactive/:path*",
+      "destination": "/",
+      "statusCode": 301
+    },
+    {
+      "source": "/:lang(es|fr|de|pt|ca)/interactive",
+      "destination": "/:lang",
+      "statusCode": 301
+    },
+    {
+      "source": "/:lang(es|fr|de|pt|ca)/interactive/:path*",
+      "destination": "/:lang",
+      "statusCode": 301
+    },
+    {
+      "source": "/wellnessgeni",
+      "destination": "/",
+      "statusCode": 301
+    },
+    {
+      "source": "/wellnessgeni/:path*",
+      "destination": "/",
+      "statusCode": 301
+    },
+    {
+      "source": "/:lang(es|fr|de|pt|ca)/wellnessgeni",
+      "destination": "/:lang",
+      "statusCode": 301
+    },
+    {
+      "source": "/:lang(es|fr|de|pt|ca)/wellnessgeni/:path*",
+      "destination": "/:lang",
       "statusCode": 301
     }
   ]

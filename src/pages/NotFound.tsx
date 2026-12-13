@@ -37,17 +37,17 @@ const NotFound = () => {
     // Handle common redirects for outdated/mistyped URLs (301 permanent redirects)
     const redirectMap: Record<string, string> = {
       // Partner variations
-      '/partners': '/partner',
-      '/partnership': '/partner',
-      '/partner-with-us': '/partner',
-      '/work-with-us': '/partner',
-      '/collaborate': '/partner',
+      '/partners': '/contact',
+      '/partnership': '/contact',
+      '/partner-with-us': '/contact',
+      '/work-with-us': '/contact',
+      '/collaborate': '/contact',
       
       // Pricing variations
-      '/price': '/pricing',
-      '/prices': '/pricing',
-      '/cost': '/pricing',
-      '/packages': '/pricing',
+      '/price': '/digital-cards',
+      '/prices': '/digital-cards',
+      '/cost': '/digital-cards',
+      '/packages': '/digital-cards',
       
       // About variations
       '/about-us': '/about',
@@ -56,10 +56,10 @@ const NotFound = () => {
       '/story': '/about',
       
       // Projects variations
-      '/portfolio': '/projects',
-      '/work': '/projects',
-      '/case-studies': '/projects',
-      '/gallery': '/projects',
+      '/portfolio': '/',
+      '/work': '/',
+      '/case-studies': '/',
+      '/gallery': '/',
       
       // Contact variations
       '/contact-us': '/contact',
@@ -67,12 +67,12 @@ const NotFound = () => {
       '/reach-us': '/contact',
       
       // Interactive/Isabella variations
-      '/wellness': '/wellnessgeni',
-      '/ai': '/interactive',
-      '/ai-model': '/interactive',
-      '/isabella': '/interactive',
-      '/demo': '/interactive',
-      '/avatar': '/interactive',
+      '/wellness': '/',
+      '/ai': '/',
+      '/ai-model': '/',
+      '/isabella': '/',
+      '/demo': '/digital-cards',
+      '/avatar': '/',
       
       // Home variations
       '/home': '/',

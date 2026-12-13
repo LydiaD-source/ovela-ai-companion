@@ -8,3 +8,8 @@ test('Card enquiry preserves all supplied requirements and the selected plan for
   assert.equal(payload.message, '[Ovela Digital Card Pro enquiry]\n40 cards for sales, seminar announcements and analytics');
   assert.equal(payload.email, 'example@example.com');
 });
+
+test('A general card enquiry from the floating chat is not labelled with a plan', () => {
+  const payload = digitalCardLeadPayload({ name: 'Example Person', email: 'example@example.com', inquiry_type: 'general', message: 'Cards for my team' }, 'digital_card_general');
+  assert.equal(payload.message, '[Ovela Digital Card enquiry]\nCards for my team');
+});

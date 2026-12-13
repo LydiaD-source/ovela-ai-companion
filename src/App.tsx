@@ -4,32 +4,19 @@ import { Toaster as Sonner } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { BrowserRouter, Routes, Route } from "react-router-dom";
+import LegacyRedirect from "@/components/Layout/LegacyRedirect";
+import { LEGACY_SECTIONS } from "@/config/cardFirstSite";
 import Navigation from "@/components/Layout/Navigation";
 import ScrollToTop from "@/components/Layout/ScrollToTop";
 import LangLayout from "@/components/Layout/LangLayout";
 import Home from "./pages/Home";
 import DigitalCards from "./pages/DigitalCards";
-import Solutions from "./pages/Solutions";
 import IsabellaDock from "@/components/Isabella/IsabellaDock";
 import About from "./pages/About";
-import Projects from "./pages/Projects";
-import WellnessGeni from "./pages/WellnessGeni";
-import PartnerWithUs from "./pages/PartnerWithUs";
-import Pricing from "./pages/Pricing";
 import Contact from "./pages/Contact";
-import Interactive from "./pages/Interactive";
-import Ecosystem from "./pages/Ecosystem";
-import VideoLibrary from "./pages/VideoLibrary";
-import VideoDetail from "./pages/VideoDetail";
-import VideoCategory from "./pages/VideoCategory";
-import TopicHub from "./pages/TopicHub";
-import TopicsIndex from "./pages/TopicsIndex";
 import Welcome from "./pages/Welcome";
 import WelcomeQR from "./pages/WelcomeQR";
 
-import Clinics from "./pages/industries/Clinics";
-import RealEstate from "./pages/industries/RealEstate";
-import Wellness from "./pages/industries/Wellness";
 import NotFound from "./pages/NotFound";
 import CookieConsentBanner from "@/components/UI/CookieConsentBanner";
 // Note: removed secondary IsabellaConcierge. All Isabella interactions
@@ -43,24 +30,10 @@ const SiteRoutes = () => (
   <>
     <Route index element={<Home />} />
     <Route path="digital-cards" element={<DigitalCards />} />
-    <Route path="solutions" element={<Solutions />} />
-    <Route path="interactive" element={<Interactive />} />
-    <Route path="ecosystem" element={<Ecosystem />} />
     <Route path="about" element={<About />} />
-    <Route path="projects" element={<Projects />} />
-    <Route path="wellnessgeni" element={<WellnessGeni />} />
-    <Route path="partner" element={<PartnerWithUs />} />
-    <Route path="pricing" element={<Pricing />} />
     <Route path="contact" element={<Contact />} />
-    <Route path="videos" element={<VideoLibrary />} />
-    <Route path="videos/category/:categorySlug" element={<VideoCategory />} />
-    <Route path="videos/:slug" element={<VideoDetail />} />
-    <Route path="topics" element={<TopicsIndex />} />
-    <Route path="topics/:hubSlug" element={<TopicHub />} />
-
-    <Route path="industries/clinics" element={<Clinics />} />
-    <Route path="industries/real-estate" element={<RealEstate />} />
-    <Route path="industries/wellness" element={<Wellness />} />
+    {/* Retired sections: every old address lands on the homepage in the visitor's language. */}
+    {LEGACY_SECTIONS.map((section) => <Route key={section} path={`${section}/*`} element={<LegacyRedirect />} />)}
     <Route path="*" element={<NotFound />} />
   </>
 );

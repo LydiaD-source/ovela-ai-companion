@@ -156,9 +156,11 @@ const FullWellnessGeniUI: React.FC<FullWellnessGeniUIProps> = ({
   const [toolCtx, setToolCtx] = useState<{ tool_context?: string; authority_topic?: string } | null>(() => {
     if (typeof window === 'undefined') return null;
     const w = (window as any).__ISABELLA_CTX__;
-    if (w) { try { delete (window as any).__ISABELLA_CTX__; } catch {} return w; }
+    // Read only: initializers must stay pure (React may run them twice). Cleared after mount below.
+    if (w) return w;
     return persisted?.toolCtx || null;
   });
+  useEffect(() => { try { delete (window as any).__ISABELLA_CTX__; } catch {} }, []);
 
   // Persist on changes (debounced via microtask is overkill; this is light).
   useEffect(() => {

@@ -44,10 +44,7 @@ interface PageContent {
 
 // Single source of truth — shared with runtime useSEO / SEO component so
 // crawlers see the same localized head after hydration as before.
-// NOTE: /topics is intentionally excluded — TopicsIndex uses
-// singleCanonical → /topics, so we must not emit self-canonical
-// prerendered variants for /es/topics, /ca/topics, etc.
-const PAGES = LOCALIZED_PAGES.filter((p) => p.path !== '/topics');
+const PAGES = LOCALIZED_PAGES;
 
 
 function buildUrl(lang: 'en' | Lang, path: string): string {

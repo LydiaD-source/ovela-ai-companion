@@ -203,7 +203,7 @@ export default function IsabellaDock() {
   const activateChat = useCallback(async (opts?: { seeded?: boolean }) => {
     console.log('[Home] 🟢 Activating chat');
 
-    // If this is a plain "Ask About Digital Employees" open (no tool seed,
+    // If this is a plain open of the floating chat (no tool seed,
     // no partner preset), clear any leftover assessment context/messages from
     // a previous session so Isabella doesn't greet with the wrong topic
     // (e.g. nutrition prompt persisting after a prior assessment).
@@ -212,6 +212,10 @@ export default function IsabellaDock() {
       try { delete (window as any).__ISABELLA_CTX__; } catch {}
       window.dispatchEvent(new Event('isabella:reset'));
       setInitialChatMessage(undefined);
+      // The site sells Digital Cards only: a plain open is a general card enquiry.
+      const ctx = { tool_context: 'digital_card_enquiry', authority_topic: 'digital_card_general' };
+      (window as any).__ISABELLA_CTX__ = ctx;
+      window.dispatchEvent(new CustomEvent('isabella:tool-context', { detail: ctx }));
     }
 
     // Unlock audio context (browser autoplay policy workaround)

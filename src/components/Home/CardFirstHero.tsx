@@ -4,7 +4,7 @@ import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { ArrowRight } from 'lucide-react';
 import { Button } from '@/components/ui/button';
-import { cardComparisonPath, cardDemoPath, getCardFirstCopy, localizedPrefix } from '@/config/cardFirstSite';
+import { cardComparisonPath, getCardFirstCopy, localizedPrefix } from '@/config/cardFirstSite';
 import { trackEvent } from '@/lib/analytics';
 export function CardFirstHero() {
   const { i18n } = useTranslation();
@@ -17,7 +17,6 @@ export function CardFirstHero() {
       <p className="mb-8 mt-6 max-w-xl text-base leading-relaxed text-solution-muted md:text-lg">{c.intro}</p>
       <div className="flex flex-wrap items-center gap-4">
         <Button asChild className="card-primary-action h-auto min-h-12 whitespace-normal px-6 py-3"><Link to={cardComparisonPath(prefix)} onClick={() => trackEvent('card_compare_click', { location: 'home_hero' })}>{c.get}<ArrowRight className="shrink-0" /></Link></Button>
-        <Button asChild variant="link" className="h-auto whitespace-normal px-0 py-3 text-solution-foreground"><Link to={cardDemoPath(prefix)} onClick={() => trackEvent('card_demo_click', { location: 'home_hero' })}>{c.demo}<ArrowRight className="shrink-0" /></Link></Button>
       </div>
     </div>
     <div className="card-hero-product">

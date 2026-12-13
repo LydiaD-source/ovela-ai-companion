@@ -8,8 +8,8 @@ import { textToSpeechService } from '@/lib/textToSpeech';
 import { trackAssessmentStart } from '@/lib/usageBeacon';
 import { trackIsabellaClick } from '@/lib/analytics';
 import { digitalCardEnquirySeed } from '@/config/digitalCardEnquiry';
+import { ISABELLA_PORTRAIT_URL } from '@/config/isabellaPortrait';
 import type { AssessmentLaunchPayload } from '@/components/Home/AssessmentsSection';
-const ISABELLA_AVATAR_URL = 'https://res.cloudinary.com/di5gj4nyp/image/upload/v1758918813/Flux_Dev_v_0_xhxy5n.jpg';
 export const openIsabella = (payload?: AssessmentLaunchPayload) => window.dispatchEvent(new CustomEvent('ovela:open-isabella', { detail: payload }));
 export default function IsabellaDock() {
   const location = useLocation();
@@ -229,7 +229,7 @@ export default function IsabellaDock() {
     setIsLoading(true);
 
     // Initialize D-ID stream in background
-    StreamingService.init(ISABELLA_AVATAR_URL)
+    StreamingService.init(ISABELLA_PORTRAIT_URL)
       .then(() => setIsLoading(false))
       .catch(e => {
         console.warn('[Home] voice init failed:', e);
@@ -282,7 +282,7 @@ export default function IsabellaDock() {
   }, [activateChat]);
   return <>
     <div className={`isabella-dock-portrait ${isChatActive ? 'isabella-dock-source' : ''}`} style={{ bottom: `${cookieHeight + 20}px` }}>
-      <img src={ISABELLA_AVATAR_URL} alt="" className="h-full w-full object-cover object-[center_35%]" />
+      <img src={ISABELLA_PORTRAIT_URL} alt="Isabella" className="h-full w-full object-cover object-[center_35%]" />
       <video ref={videoRef} id="did-video" autoPlay playsInline crossOrigin="anonymous" className="hidden" />
       {!isChatActive && <Button ref={launcherRef} variant="ghost" className="absolute inset-0 z-30 h-full w-full rounded-full p-0 hover:bg-transparent" aria-label="Chat with Isabella" title="Chat with Isabella" onClick={() => { trackIsabellaClick(location.pathname); activateChat(); }} />}
     </div>

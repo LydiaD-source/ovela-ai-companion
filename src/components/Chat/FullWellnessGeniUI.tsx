@@ -12,6 +12,7 @@ import { extractAssessmentReport, downloadAssessmentReport, isMeaningfulAssessme
 import { supabase } from '@/integrations/supabase/client';
 import { trackChatOpen } from '@/lib/usageBeacon';
 import { humanizeForSpeech } from '@/lib/humanizeSpeech';
+import { ISABELLA_PORTRAIT_URL } from '@/config/isabellaPortrait';
 
 import { useWebSpeechSTT } from '@/hooks/useWebSpeechSTT';
 
@@ -51,7 +52,6 @@ const LANGUAGES = [
   { code: 'pt-PT', label: 'Português', flag: '🇵🇹' },
 ];
 
-const ISABELLA_FACE_IMAGE_URL = 'https://res.cloudinary.com/di5gj4nyp/image/upload/v1758918813/Flux_Dev_v_0_xhxy5n.jpg';
 
 // Lead capture is handled entirely by the AI backend via tool calls — no frontend patterns needed
 
@@ -482,7 +482,7 @@ const FullWellnessGeniUI: React.FC<FullWellnessGeniUIProps> = ({
           >
             {/* Still photo fallback — face-cropped, shown until live D-ID stream attaches */}
             <img
-              src={ISABELLA_FACE_IMAGE_URL}
+              src={ISABELLA_PORTRAIT_URL}
               alt="Isabella"
               className="absolute inset-0 w-full h-full"
               style={{

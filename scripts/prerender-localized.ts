@@ -129,6 +129,15 @@ function main() {
     }
   }
 
+  // Real "not found" answer for unknown addresses: the host serves this file
+  // with a 404 status, so they stop counting as copies of the homepage.
+  const notFound = baseHtml
+    .replace(/<title>[\s\S]*?<\/title>/, '<title>Page Not Found | Ovela Interactive</title>')
+    .replace(/<meta\s+name="robots"\s+content="[^"]*"\s*\/?>/i, '<meta name="robots" content="noindex, follow" />')
+    .replace(/<link\s+rel="canonical"[^>]*>\s*/gi, '')
+    .replace(/<link\s+rel="alternate"[^>]*hreflang[^>]*>\s*/gi, '');
+  writeFileSync(resolve(DIST, '404.html'), notFound);
+
   console.log(`[prerender] wrote ${count} localized HTML files`);
 }
 

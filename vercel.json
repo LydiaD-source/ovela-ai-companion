@@ -1,7 +1,12 @@
 {
+  "trailingSlash": false,
   "rewrites": [
     {
-      "source": "/((?!api|favicon\\.ico|favicon\\.png|robots\\.txt|sitemap\\.xml|images|BingSiteAuth\\.xml|_redirects).*)",
+      "source": "/welcome",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/welcome/qr",
       "destination": "/index.html"
     }
   ],
@@ -15,6 +20,41 @@
         }
       ],
       "destination": "https://www.ovelainteractive.com/:path*",
+      "statusCode": 301
+    },
+    {
+      "source": "/en",
+      "destination": "/",
+      "statusCode": 301
+    },
+    {
+      "source": "/en/:path*",
+      "destination": "/:path*",
+      "statusCode": 301
+    },
+    {
+      "source": "/index.html",
+      "destination": "/",
+      "statusCode": 301
+    },
+    {
+      "source": "/(partners|partnership|partner-with-us|work-with-us|collaborate|contact-us|get-in-touch|reach-us)",
+      "destination": "/contact",
+      "statusCode": 301
+    },
+    {
+      "source": "/(price|prices|cost|packages|demo)",
+      "destination": "/digital-cards",
+      "statusCode": 301
+    },
+    {
+      "source": "/(about-us|team|our-story|story)",
+      "destination": "/about",
+      "statusCode": 301
+    },
+    {
+      "source": "/(portfolio|work|case-studies|gallery|wellness|ai|ai-model|isabella|avatar|home|index|main|locale-tools|tools|services)",
+      "destination": "/",
       "statusCode": 301
     },
     {

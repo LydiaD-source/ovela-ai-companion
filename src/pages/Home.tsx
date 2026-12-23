@@ -30,7 +30,7 @@ const Home = () => {
           <div className="flex flex-wrap items-start justify-between gap-4"><h3 className="text-xl">{plan.name}</h3><p><strong className="font-playfair text-4xl text-solution-gold">€{plan.monthlyPrice}</strong><span className="text-sm text-solution-muted">/{pricing[25]}</span></p></div>
           <p className="mt-1 text-right text-xs text-solution-muted">€{plan.yearlyPrice}/{pricing[26]} · {i18n.language.startsWith('en') ? 'per person' : '1'}</p>
           <p className="my-6 max-w-md text-sm leading-relaxed text-solution-muted">{plan.id === 'pro' ? c.pro : c.basic}</p>
-          <Button asChild variant="link" className="h-auto whitespace-normal px-0 text-solution-gold"><Link to={digitalCardEnquiryPath(prefix, plan.id)} onClick={() => trackEvent('card_plan_enquiry_click', { plan: plan.id, location: 'home' })}>{c.get}<ArrowRight /></Link></Button>
+          <Button asChild variant="link" className="h-auto whitespace-normal px-0 text-solution-gold"><Link rel="nofollow" to={digitalCardEnquiryPath(prefix, plan.id)} onClick={() => trackEvent('card_plan_enquiry_click', { plan: plan.id, location: 'home' })}>{c.get}<ArrowRight /></Link></Button>
         </article>)}</div>
         <Button asChild variant="link" className="mt-4 h-auto px-0 text-solution-gold"><Link to={`${prefix}/digital-cards#plans`}>{pricing[29]}<ArrowRight /></Link></Button>
       </div>

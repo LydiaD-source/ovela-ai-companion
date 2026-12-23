@@ -22,7 +22,7 @@ describe('Digital Card prices and update limits', () => {
     assert.equal(digitalCardEnquirySeed('basic').authority_topic, 'digital_card_basic');
   });
   test('Pro enquiry retains the localized prefix and selected plan', () => {
-    assert.equal(digitalCardEnquiryPath('/es', 'pro'), '/es/?tool=digital-card&plan=pro');
+    assert.equal(digitalCardEnquiryPath('/es', 'pro'), '/es?tool=digital-card&plan=pro');
     assert.equal(digitalCardEnquirySeed('pro').authority_topic, 'digital_card_pro');
   });
 });

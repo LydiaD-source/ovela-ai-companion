@@ -9,3 +9,4 @@
 - Isabella voice runs through the text-to-speech and speech-to-text edge functions using the Lovable AI Gateway SDK; StreamingService is a voice-only shim kept for API compatibility so callers need no avatar-stream logic.
 - Resolve Isabella's dock and chat portraits from one shared hosted-asset configuration so image replacements cannot leave broken or inconsistent avatars.
 - A plain open of the floating chat sets the Digital Card enquiry context, and the chat reads launch context without mutating it during render; initializers can run twice, which previously dropped the context.
+- Only the prerendered pages and /welcome are served by the host; every other address gets the generated 404.html, and alias or trailing-slash addresses are permanent redirects in vercel.json, so search engines never see copies of the homepage.

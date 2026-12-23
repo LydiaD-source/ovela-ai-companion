@@ -1,7 +1,7 @@
 export const DIGITAL_CARD_CONTACT_EMAIL = 'ovelainteractive@gmail.com';
 
 export const digitalCardEnquiryPath = (prefix: string, plan: 'basic' | 'pro') =>
-  `${prefix}/?tool=digital-card&plan=${plan}`;
+  `${prefix || '/'}?tool=digital-card&plan=${plan}`;
 
 export const digitalCardEnquirySeed = (plan: string | null) => ({
   tool_context: 'digital_card_enquiry',

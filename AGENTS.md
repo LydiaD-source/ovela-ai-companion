@@ -10,3 +10,5 @@
 - Resolve Isabella's dock and chat portraits from one shared hosted-asset configuration so image replacements cannot leave broken or inconsistent avatars.
 - A plain open of the floating chat sets the Digital Card enquiry context, and the chat reads launch context without mutating it during render; initializers can run twice, which previously dropped the context.
 - Only the prerendered pages and /welcome are served by the host; every other address gets the generated 404.html, and alias or trailing-slash addresses are permanent redirects in vercel.json, so search engines never see copies of the homepage.
+
+- Keep sync-youtube-channel as a side-effect-free 410 tombstone and legacy YouTube fetch scripts disabled; the owner permanently retired library imports, so stale callers must not revive them.

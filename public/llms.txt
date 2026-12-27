@@ -1,13 +1,17 @@
 # Ovela Interactive
 
-> Ovela Interactive is an Andorra-based digital product company that builds Ovela Digital Cards: browser-based digital business cards for professionals, founders and teams. Basic is €2/month (€24/year) and Pro is €3/month (€36/year) per person, excluding VAT.
+> Ovela Interactive is an Andorra-based digital product company that builds Ovela Digital Cards: browser-based digital business cards for professionals, founders and teams. Basic is €2/month (€24/year) and Pro is €3/month (€36/year) per person, excluding VAT. Teams of 10 or more cards are billed annually at the same price per card on one consolidated invoice, with no volume discount. Pro includes Smart Updates: a new product, event or offer appears on the card contacts already saved, with optional web, email or wallet notifications.
 
 ## Pages
 
-- [Home](/): Ovela Digital Cards overview, Basic and Pro plans.
+- [Home](/): Ovela Digital Cards overview with a live demo card and QR code, Basic, Pro and Team / Company plans, a Smart Update example and frequently asked questions.
 - [Ovela Digital Cards](/digital-cards): Plans, features, demo screenshots and why to move from paper cards.
 - [About](/about): Who we are, why we built Ovela Digital Cards, and our independent property platform iipe.exchange.
 - [Contact](/contact): Send a message to the Ovela team.
+
+## Live demo
+
+- [Dario Engler demo card](https://cards.ovelainteractive.com/card/dario-engler?ref=website): A fictional example card anyone can open and save to their phone; no app needed, works on iPhone and Android.
 
 ## Related
 

@@ -33,8 +33,10 @@ export function CardFirstHero() {
         </a>
         <div className="hero-qr">
           <img src={hostedAssetUrl(qrCode)} alt="QR code for Dario Engler’s demo Ovela Digital Card" width={112} height={112} loading="eager" decoding="async" />
-          <p className="mt-2 text-xs font-medium text-solution-foreground">{s.scanTitle}</p>
-          <p className="mt-1 text-[11px] leading-snug text-solution-muted">{s.scanText}</p>
+          <div className="hero-qr-text">
+            <p className="text-xs font-medium text-solution-foreground">{s.scanTitle}</p>
+            <p className="mt-1 text-[11px] leading-snug text-solution-muted">{s.scanText}</p>
+          </div>
         </div>
       </div>
       <p className="mt-5 text-center text-xs text-solution-muted"><span className="mb-1 block text-solution-gold md:hidden">{s.tapHint}</span>{s.caption}</p>

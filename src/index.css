@@ -383,6 +383,7 @@
 .phone-live-dot { width: 7px; height: 7px; border-radius: 50%; background: hsl(var(--solution-background)); animation: pulse 2s cubic-bezier(.4,0,.6,1) infinite; }
 .hero-qr { position: absolute; left: -104px; bottom: 76px; width: 138px; padding: 12px; border: 1px solid hsl(var(--solution-gold) / .45); border-radius: 16px; background: hsl(var(--solution-surface)); box-shadow: var(--solution-shadow); }
 .hero-qr img { display: block; width: 100%; height: auto; padding: 6px; border-radius: 10px; background: hsl(0 0% 100%); }
+.hero-qr-text { margin-top: 8px; }
 .product-phone.is-compact { width: 224px; border-radius: 34px; padding: 8px; }
 .product-phone.is-compact .phone-screen { height: 420px; border-radius: 26px; }
 .product-phone.is-compact .phone-camera { width: 54px; height: 14px; top: 11px; left: calc(50% - 27px); }
@@ -413,7 +414,10 @@
   .product-phone { width: 200px; border-radius: 30px; }
   .phone-screen { height: 340px; border-radius: 20px; }
   .phone-live-badge { bottom: 18px; padding: 6px 12px; font-size: 11px; }
-  .hero-qr, .isabella-dock-hint { display: none; }
+  .isabella-dock-hint { display: none; }
+  .hero-qr { position: static; display: flex; align-items: center; gap: 14px; width: auto; max-width: 290px; margin: 18px auto 0; padding: 10px 14px 10px 10px; text-align: left; }
+  .hero-qr img { width: 84px; flex-shrink: 0; padding: 5px; }
+  .hero-qr-text { margin-top: 0; }
   .product-phone.is-compact { width: 146px; border-radius: 24px; padding: 6px; }
   .product-phone.is-compact .phone-screen { height: 276px; border-radius: 18px; }
   .product-phone.is-compact .phone-camera { width: 40px; height: 10px; top: 9px; left: calc(50% - 20px); }

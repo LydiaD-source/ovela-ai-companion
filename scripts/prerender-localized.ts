@@ -30,6 +30,8 @@ const ALL_LANGS = ['en', ...LANGS] as const;
 type Lang = typeof LANGS[number];
 
 import { LOCALIZED_PAGES } from '../src/lib/localizedPageSEO';
+import { cardShowcaseCopy, withTeamPrices } from '../src/config/cardShowcaseCopy';
+import { DIGITAL_CARD_DEMO_URL } from '../src/config/digitalCards';
 
 const LOCALE_MAP: Record<string, string> = {
   en: 'en_US', es: 'es_ES', fr: 'fr_FR', de: 'de_DE', pt: 'pt_BR', ca: 'ca_ES',
@@ -54,6 +56,25 @@ function buildUrl(lang: 'en' | Lang, path: string): string {
 
 function escapeHtml(s: string): string {
   return s.replace(/[<>&"']/g, (c) => ({ '<': '&lt;', '>': '&gt;', '&': '&amp;', '"': '&quot;', "'": '&#39;' }[c] as string));
+}
+
+// Readers that do not run scripts (AI assistants, link previewers, some
+// crawlers) only get this static text, so the card pages carry the same
+// demo, Team, Smart Update and FAQ copy visitors see, from the same config.
+function showcaseHtml(lang: 'en' | Lang): string {
+  const c = cardShowcaseCopy[lang];
+  const e = (t: string) => escapeHtml(withTeamPrices(t));
+  const list = (items: string[]) => `<ul>${items.map((i) => `<li>${e(i)}</li>`).join('')}</ul>`;
+  return [
+    `<p><a href="${escapeHtml(DIGITAL_CARD_DEMO_URL)}">${e(c.openLive)}</a></p>`,
+    list(c.trust),
+    `<h2>${e(c.su.title)}</h2><p>${e(c.su.text)}</p>`,
+    list(c.su.points),
+    `<h2>${e(c.team.name)}</h2><p>${e(c.team.price)}. ${e(c.team.text)}</p>`,
+    list(c.team.features),
+    `<h2>${e(c.faqTitle)}</h2>`,
+    ...c.faq.map((f) => `<h3>${e(f.q)}</h3><p>${e(f.a)}</p>`),
+  ].join('');
 }
 
 function patchHtml(html: string, lang: 'en' | Lang, path: string, c: PageContent): string {
@@ -101,7 +122,7 @@ function patchHtml(html: string, lang: 'en' | Lang, path: string, c: PageContent
   //    text per language before React hydrates. createRoot wipes this
   //    on mount — no hydration mismatch warning (we use createRoot,
   //    not hydrateRoot, in src/main.tsx).
-  const snippet = `<div data-prerender="${lang}"><h1>${safeH1}</h1><p>${safeIntro}</p></div>`;
+  const snippet = `<div data-prerender="${lang}"><h1>${safeH1}</h1><p>${safeIntro}</p>${path === '/' || path === '/digital-cards' ? showcaseHtml(lang) : ''}</div>`;
   out = out.replace(/<div id="root">\s*<\/div>/, `<div id="root">${snippet}</div>`);
 
   return out;

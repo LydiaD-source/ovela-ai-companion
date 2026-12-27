@@ -41,7 +41,7 @@ const Footer = () => {
             {/* Center Section: Copyright + Legal Links */}
             <div className="order-3 md:order-2 flex flex-col md:flex-row items-center gap-4">
               <p className="text-soft-white/70 text-sm">
-                Ovela Interactive © 2025
+                Ovela Interactive © 2026
               </p>
               <div className="flex items-center gap-4 text-sm">
                 <button

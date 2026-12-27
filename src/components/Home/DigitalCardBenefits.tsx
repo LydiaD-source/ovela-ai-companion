@@ -6,7 +6,7 @@ const benefits = [
   { icon: Printer, title: 'No repeated printing costs', text: 'Keep information current without ordering another batch of paper cards.' },
   { icon: Contact, title: 'More than a contact card', text: 'Phone, WhatsApp, email, website, position, company highlights and relevant links — together in one place.' },
   { icon: Megaphone, title: 'A marketing channel with Pro', text: 'Up to two Smart Updates per month for new products, events, seminars, programmes, services, publications and announcements.' },
-  { icon: Bell, title: 'Stay connected after the meeting', text: 'Your saved card stays on their phone. Pro is designed to add company news to saved cards and notify recipients by push, subject to notification permission and supported devices.' },
+  { icon: Bell, title: 'Stay connected after the meeting', text: 'Your saved card stays on their phone. With Pro, Smart Updates appear on the card they already saved, with optional web, email or wallet notifications for contacts who opt in.' },
   { icon: BarChart3, title: 'Company-level insight with Pro', text: 'Card distribution and activity, scans, link clicks and interactions give management insight into how sales and marketing teams use their cards.' },
   { icon: Leaf, title: 'Less paper. Lasting connections.', text: 'Reduce paper and printing associated with distributing and replacing business cards.' },
 ];
@@ -21,6 +21,6 @@ export const DigitalCardBenefits = () => (
         <p className="text-sm leading-relaxed text-solution-muted">{text}</p>
       </div>)}
     </div>
-    <p className="mt-6 text-xs leading-relaxed text-solution-muted">Smart Updates, push notifications and company analytics describe the Pro offering, not working features demonstrated in these screenshots. The team will confirm availability and delivery details for your project.</p>
+    <p className="mt-6 text-xs leading-relaxed text-solution-muted">Smart Updates reach people through the saved card link, which always opens the latest version. Notifications are optional and depend on each contact’s choice and device. The team will confirm the details for your project.</p>
   </section>
 );

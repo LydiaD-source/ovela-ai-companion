@@ -8,11 +8,14 @@ import { textToSpeechService } from '@/lib/textToSpeech';
 import { trackAssessmentStart } from '@/lib/usageBeacon';
 import { trackIsabellaClick } from '@/lib/analytics';
 import { digitalCardEnquirySeed } from '@/config/digitalCardEnquiry';
+import { getCardShowcaseCopy } from '@/config/cardShowcaseCopy';
+import { useTranslation } from 'react-i18next';
 import { ISABELLA_PORTRAIT_URL } from '@/config/isabellaPortrait';
 import type { AssessmentLaunchPayload } from '@/components/Home/AssessmentsSection';
 export const openIsabella = (payload?: AssessmentLaunchPayload) => window.dispatchEvent(new CustomEvent('ovela:open-isabella', { detail: payload }));
 export default function IsabellaDock() {
   const location = useLocation();
+  const { i18n } = useTranslation();
   const navigate = useNavigate();
   const hasOpened = useRef(false);
   const [hasOpenedChat, setHasOpenedChat] = useState(false);
@@ -290,6 +293,7 @@ export default function IsabellaDock() {
       <video ref={videoRef} id="did-video" autoPlay playsInline crossOrigin="anonymous" className="hidden" />
       {!isChatActive && <Button ref={launcherRef} variant="ghost" className="absolute inset-0 z-30 h-full w-full rounded-full p-0 hover:bg-transparent" aria-label="Chat with Isabella" title="Chat with Isabella" onClick={() => { trackIsabellaClick(location.pathname); activateChat(); }} />}
     </div>
+    {!isChatActive && !hasOpenedChat && <button type="button" className="isabella-dock-hint" style={{ bottom: `${cookieHeight + 36}px` }} onClick={() => { trackIsabellaClick(location.pathname); activateChat(); }}>{getCardShowcaseCopy(i18n.language).isabella.hint}</button>}
     {hasOpenedChat && <aside aria-label="Isabella conversation" role="dialog" className={`isabella-dock-panel ${isChatActive ? '' : 'hidden'}`}>
       <div className="flex shrink-0 items-center justify-between border-b border-solution-border bg-solution px-4 py-2 text-solution-muted">
         <span className="text-xs">Ovela Interactive</span>

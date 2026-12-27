@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useRef, useCallback } from 'react';
 import { useTranslation } from 'react-i18next';
+import { getCardShowcaseCopy } from '@/config/cardShowcaseCopy';
 import { Volume2, VolumeX, Send, Loader2, RotateCcw, Mic, MicOff, Globe, Check, X, Paperclip, FileText, Image as ImageIcon, Download } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -63,7 +64,8 @@ const FullWellnessGeniUI: React.FC<FullWellnessGeniUIProps> = ({
   onClose,
   initialMessage,
 }) => {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
+  const opener = getCardShowcaseCopy(i18n.language).isabella;
 
   // ── Conversation persistence ──────────────────────────────────────────────
   // Survives tab switches (uploading photos, checking calendar/bloodwork),
@@ -601,6 +603,18 @@ const FullWellnessGeniUI: React.FC<FullWellnessGeniUIProps> = ({
 
       {/* Messages */}
       <div className="flex-1 overflow-y-auto p-4 space-y-4" style={{ maxHeight: 'calc(100% - 128px)', minHeight: '200px', overscrollBehavior: 'contain' }}>
+        {messages.length === 0 && !initialMessage && !isLoading && (
+          <div className="flex justify-start" data-testid="isabella-opener">
+            <div className="max-w-[88%] rounded-xl bg-soft-white/10 p-3 text-soft-white mr-4">
+              <p className="text-sm leading-relaxed">{opener.opener}</p>
+              <div className="mt-3 flex flex-wrap gap-2">
+                {opener.chips.map(chip => (
+                  <button key={chip} type="button" onClick={() => sendMessageRef.current?.(chip)} className="rounded-full border border-champagne-gold/50 px-3 py-1.5 text-xs text-champagne-gold transition-colors hover:bg-champagne-gold/15">{chip}</button>
+                ))}
+              </div>
+            </div>
+          </div>
+        )}
         {messages.map((message) => (
           <div key={message.id} className={`flex ${message.sender === 'user' ? 'justify-end' : 'justify-start'}`}>
             <div className={`max-w-[80%] rounded-xl p-3 ${message.sender === 'user' ? 'bg-soft-white/20 text-soft-white ml-4' : 'bg-soft-white/10 text-soft-white mr-4'}`}>
